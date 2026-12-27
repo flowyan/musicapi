@@ -1,7 +1,7 @@
 import cors from "@elysiajs/cors";
 import { openapi } from "@elysiajs/openapi";
 import { Elysia } from "elysia";
-import { Config } from "@/config";
+import { Config } from "./config";
 import { musicApiRoute } from "./musicapi";
 import { logger } from "@grotto/logysia";
 
