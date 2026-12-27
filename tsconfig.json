@@ -7,14 +7,6 @@
     "moduleDetection": "force",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "@config": [
-        "./src/config.ts"
-      ]
-    },
     "types": [
       "bun-types"
     ],
