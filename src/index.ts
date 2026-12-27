@@ -32,7 +32,7 @@ app.use(logger({
   }
 }))
 
-app.get("/", () => "OK!");
+app.get("/health", () => "OK!");
 app.use(musicApiRoute);
 app.listen(Config.port);
 

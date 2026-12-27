@@ -45,6 +45,6 @@ async function getRecentTracks(username: string, ttlMs = 20_000) {
     finally { pending.delete(key); }
 }
 
-export const musicApiRoute = new Elysia({ prefix: "/lastfm" })
+export const musicApiRoute = new Elysia()
     .get("/", () => getRecentTracks("flowyan"))
     .get("/chutoy", () => getRecentTracks("chutoyjohn"));
