@@ -1,37 +1,32 @@
-# syntax=docker/dockerfile:1
+FROM oven/bun AS build
 
-# Comments are provided throughout this file to help you get started.
-# If you need more help, visit the Dockerfile reference guide at
-# https://docs.docker.com/go/dockerfile-reference/
+WORKDIR /app
 
-# Want to help us make this template better? Share your feedback here: https://forms.gle/ybq9Krt8jtBL3iCk7
+# Cache packages installation
+COPY package.json package.json
+COPY bun.lock bun.lock
 
-ARG NODE_VERSION=22
+RUN bun install
 
-FROM node:${NODE_VERSION}-alpine
+COPY ./src ./src
 
-# Use production node environment by default.
-ENV NODE_ENV production
+ENV NODE_ENV=production
 
-WORKDIR /usr/src/app
+RUN bun build \
+	--compile \
+	--minify-whitespace \
+	--minify-syntax \
+	--outfile server \
+	src/index.ts
 
-# Download dependencies as a separate step to take advantage of Docker's caching.
-# Leverage a cache mount to /root/.yarn to speed up subsequent builds.
-# Leverage a bind mounts to package.json and yarn.lock to avoid having to copy them into
-# into this layer.
-RUN --mount=type=bind,source=package.json,target=package.json \
-    --mount=type=bind,source=yarn.lock,target=yarn.lock \
-    --mount=type=cache,target=/root/.yarn \
-    yarn install --production --frozen-lockfile
+FROM gcr.io/distroless/base
 
-# Run the application as a non-root user.
-USER node
+WORKDIR /app
 
-# Copy the rest of the source files into the image.
-COPY . .
+COPY --from=build /app/server server
 
-# Expose the port that the application listens on.
-EXPOSE 7001
+ENV NODE_ENV=production
 
-# Run the application.
-CMD node index.js
+CMD ["./server"]
+
+EXPOSE 3000
